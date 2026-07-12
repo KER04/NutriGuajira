@@ -12,50 +12,53 @@
 
 <div class="card">
     <div class="card-body p-4">
-        <form method="POST">
+        <form method="POST" novalidate>
             {% csrf_token %}
 
             <h6 class="text-success mb-3"><i class="bi bi-person"></i> Datos del paciente</h6>
             <div class="row g-3 mb-4">
-                <div class="col-md-6">
+                <div class="col-md-5">
                     <label class="form-label">Nombre completo</label>
-                    <input type="text" name="nombre_completo" class="form-control" required>
+                    {{ paciente_form.nombre_completo }}
+                    {% for e in paciente_form.nombre_completo.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Sexo</label>
+                    {{ paciente_form.sexo }}
+                    {% for e in paciente_form.sexo.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Fecha de nacimiento</label>
-                    <input type="date" name="fecha_nacimiento" class="form-control" required>
+                    {{ paciente_form.fecha_nacimiento }}
+                    {% for e in paciente_form.fecha_nacimiento.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label">Institución</label>
-                    <input type="text" name="institucion" class="form-control" placeholder="Colegio o fundación">
+                    {{ paciente_form.institucion }}
+                    {% for e in paciente_form.institucion.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">Peso (kg)</label>
-                    <input type="number" name="peso_kg" step="0.01" class="form-control" required>
+                    {{ paciente_form.peso_kg }}
+                    {% for e in paciente_form.peso_kg.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">Talla (cm)</label>
-                    <input type="number" name="talla_cm" step="0.01" class="form-control" required>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Nivel socioeconómico</label>
-                    <select name="nivel_socioeconomico" class="form-select">
-                        <option value="bajo">Bajo</option>
-                        <option value="medio">Medio</option>
-                        <option value="alto">Alto</option>
-                    </select>
+                    {{ paciente_form.talla_cm }}
+                    {% for e in paciente_form.talla_cm.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Nivel de actividad física</label>
-                    <select name="nivel_actividad" class="form-select">
-                        <option value="baja">Baja</option>
-                        <option value="moderada">Moderada</option>
-                        <option value="alta">Alta</option>
-                    </select>
+                    <label class="form-label">Nivel socioeconómico</label>
+                    {{ paciente_form.nivel_socioeconomico }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Actividad física</label>
+                    {{ paciente_form.nivel_actividad }}
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Alergias conocidas</label>
-                    <input type="text" name="alergias" class="form-control" placeholder="Ej: maní, leche (separadas por coma)">
+                    {{ paciente_form.alergias }}
+                    {% for e in paciente_form.alergias.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
                 </div>
             </div>
 
@@ -63,21 +66,18 @@
             <div class="row g-3 mb-4">
                 <div class="col-md-5">
                     <label class="form-label">Nombre completo</label>
-                    <input type="text" name="rep_nombre" class="form-control" required>
+                    {{ representante_form.nombre_completo }}
+                    {% for e in representante_form.nombre_completo.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Teléfono</label>
-                    <input type="text" name="rep_telefono" class="form-control" required>
+                    {{ representante_form.telefono }}
+                    {% for e in representante_form.telefono.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Parentesco</label>
-                    <select name="rep_parentesco" class="form-select">
-                        <option value="madre">Madre</option>
-                        <option value="padre">Padre</option>
-                        <option value="abuelo">Abuelo/a</option>
-                        <option value="tio">Tío/a</option>
-                        <option value="otro">Otro</option>
-                    </select>
+                    {{ representante_form.parentesco }}
+                    {% for e in representante_form.parentesco.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
                 </div>
             </div>
 

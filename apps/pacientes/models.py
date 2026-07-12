@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 
 class EPS(models.Model):
@@ -33,11 +34,19 @@ class RepresentanteLegal(models.Model):
 class Paciente(models.Model):
     NIVEL_SE = [('bajo', 'Bajo'), ('medio', 'Medio'), ('alto', 'Alto')]
     NIVEL_ACTIVIDAD = [('baja', 'Baja'), ('moderada', 'Moderada'), ('alta', 'Alta')]
+    SEXO = [('M', 'Masculino'), ('F', 'Femenino')]
 
     nombre_completo = models.CharField(max_length=200)
+    sexo = models.CharField(max_length=1, choices=SEXO, null=True, blank=True)
     fecha_nacimiento = models.DateField()
-    peso_kg = models.DecimalField(max_digits=5, decimal_places=2)
-    talla_cm = models.DecimalField(max_digits=5, decimal_places=2)
+    peso_kg = models.DecimalField(
+        max_digits=5, decimal_places=2,
+        validators=[MinValueValidator(1), MaxValueValidator(300)],
+    )
+    talla_cm = models.DecimalField(
+        max_digits=5, decimal_places=2,
+        validators=[MinValueValidator(30), MaxValueValidator(250)],
+    )
     eps = models.ForeignKey(EPS, on_delete=models.SET_NULL, null=True, blank=True)
     representante = models.ForeignKey(RepresentanteLegal, on_delete=models.SET_NULL, null=True, blank=True)
     nivel_socioeconomico = models.CharField(max_length=20, choices=NIVEL_SE, default='bajo')
@@ -57,6 +66,16 @@ class Paciente(models.Model):
         if (hoy.month, hoy.day) < (self.fecha_nacimiento.month, self.fecha_nacimiento.day):
             years -= 1
         return years
+
+    @property
+    def edad_meses(self):
+        from datetime import date
+        hoy = date.today()
+        meses = (hoy.year - self.fecha_nacimiento.year) * 12
+        meses += hoy.month - self.fecha_nacimiento.month
+        if hoy.day < self.fecha_nacimiento.day:
+            meses -= 1
+        return meses
 
     @property
     def imc(self):

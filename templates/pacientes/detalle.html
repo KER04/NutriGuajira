@@ -26,6 +26,7 @@
             <div class="card-body">
                 <h6 class="text-success mb-3"><i class="bi bi-heart-pulse"></i> Datos clínicos</h6>
                 <table class="table table-sm">
+                    <tr><td class="text-muted">Sexo</td><td>{{ paciente.get_sexo_display|default:"—" }}</td></tr>
                     <tr><td class="text-muted">Edad</td><td><strong>{{ paciente.edad }} años</strong></td></tr>
                     <tr><td class="text-muted">Peso</td><td><strong>{{ paciente.peso_kg }} kg</strong></td></tr>
                     <tr><td class="text-muted">Talla</td><td><strong>{{ paciente.talla_cm }} cm</strong></td></tr>
