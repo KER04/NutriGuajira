@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.contrib.auth.models import User
 from django.urls import reverse
 
-from .models import Paciente
+from .models import Paciente, RepresentanteLegal, Alergia
 from .utils import calcular_imc
 from .forms import PacienteForm, RepresentanteForm
 
@@ -137,3 +137,91 @@ class RegistrarPacienteViewTests(TestCase):
         resp = self.client.post(reverse('registrar_paciente'), {'nombre_completo': ''})
         self.assertEqual(resp.status_code, 200)  # re-renderiza con errores
         self.assertEqual(Paciente.objects.count(), 0)
+
+
+class EditarEliminarPacienteTests(TestCase):
+    def setUp(self):
+        User.objects.create_user('nutri', password='clave-segura-123')
+        self.client.login(username='nutri', password='clave-segura-123')
+        self.rep = RepresentanteLegal.objects.create(
+            nombre_completo='Ana Pérez', telefono='3001234567', parentesco='madre')
+        self.paciente = Paciente.objects.create(
+            nombre_completo='Niño Prueba', sexo='M', fecha_nacimiento=date(2015, 1, 1),
+            peso_kg=20, talla_cm=110, representante=self.rep)
+        Alergia.objects.create(paciente=self.paciente, descripcion='maní')
+
+    def _post_data(self, **kwargs):
+        data = {
+            'paciente-nombre_completo': 'Niño Editado',
+            'paciente-sexo': 'M',
+            'paciente-fecha_nacimiento': '2015-01-01',
+            'paciente-institucion': 'Colegio Nuevo',
+            'paciente-peso_kg': '22',
+            'paciente-talla_cm': '112',
+            'paciente-nivel_socioeconomico': 'bajo',
+            'paciente-nivel_actividad': 'baja',
+            'paciente-alergias': 'leche, huevo',
+            'rep-nombre_completo': 'Ana Pérez',
+            'rep-telefono': '3001234567',
+            'rep-parentesco': 'madre',
+        }
+        data.update(kwargs)
+        return data
+
+    def test_editar_requiere_login(self):
+        self.client.logout()
+        resp = self.client.get(reverse('editar_paciente', args=[self.paciente.id]))
+        self.assertEqual(resp.status_code, 302)
+
+    def test_get_editar_renderiza(self):
+        resp = self.client.get(reverse('editar_paciente', args=[self.paciente.id]))
+        self.assertEqual(resp.status_code, 200)
+
+    def test_post_editar_actualiza_datos_y_alergias(self):
+        resp = self.client.post(reverse('editar_paciente', args=[self.paciente.id]), self._post_data())
+        self.assertEqual(resp.status_code, 302)
+        self.paciente.refresh_from_db()
+        self.assertEqual(self.paciente.nombre_completo, 'Niño Editado')
+        self.assertEqual(float(self.paciente.peso_kg), 22.0)
+        self.assertEqual(
+            sorted(self.paciente.alergias.values_list('descripcion', flat=True)),
+            ['huevo', 'leche'])
+
+    def test_get_eliminar_muestra_confirmacion(self):
+        resp = self.client.get(reverse('eliminar_paciente', args=[self.paciente.id]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(Paciente.objects.count(), 1)  # aún no se borra
+
+    def test_post_eliminar_borra_paciente(self):
+        resp = self.client.post(reverse('eliminar_paciente', args=[self.paciente.id]))
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(Paciente.objects.count(), 0)
+
+
+class ListaPacientesTests(TestCase):
+    def setUp(self):
+        User.objects.create_user('nutri', password='clave-segura-123')
+        self.client.login(username='nutri', password='clave-segura-123')
+        for i in range(15):
+            Paciente.objects.create(
+                nombre_completo=f'Paciente {i:02d}',
+                fecha_nacimiento=date(2015, 1, 1),
+                peso_kg=20, talla_cm=110,
+                institucion='Colegio A' if i < 5 else 'Fundación B')
+
+    def test_paginacion_10_por_pagina(self):
+        resp = self.client.get(reverse('lista_pacientes'))
+        self.assertEqual(len(resp.context['page_obj'].object_list), 10)
+        self.assertEqual(resp.context['page_obj'].paginator.num_pages, 2)
+
+    def test_segunda_pagina(self):
+        resp = self.client.get(reverse('lista_pacientes'), {'page': 2})
+        self.assertEqual(len(resp.context['page_obj'].object_list), 5)
+
+    def test_busqueda_por_institucion(self):
+        resp = self.client.get(reverse('lista_pacientes'), {'q': 'Colegio A'})
+        self.assertEqual(resp.context['page_obj'].paginator.count, 5)
+
+    def test_busqueda_por_nombre(self):
+        resp = self.client.get(reverse('lista_pacientes'), {'q': 'Paciente 03'})
+        self.assertEqual(resp.context['page_obj'].paginator.count, 1)

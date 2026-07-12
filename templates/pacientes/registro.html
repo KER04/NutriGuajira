@@ -14,73 +14,7 @@
     <div class="card-body p-4">
         <form method="POST" novalidate>
             {% csrf_token %}
-
-            <h6 class="text-success mb-3"><i class="bi bi-person"></i> Datos del paciente</h6>
-            <div class="row g-3 mb-4">
-                <div class="col-md-5">
-                    <label class="form-label">Nombre completo</label>
-                    {{ paciente_form.nombre_completo }}
-                    {% for e in paciente_form.nombre_completo.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Sexo</label>
-                    {{ paciente_form.sexo }}
-                    {% for e in paciente_form.sexo.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Fecha de nacimiento</label>
-                    {{ paciente_form.fecha_nacimiento }}
-                    {% for e in paciente_form.fecha_nacimiento.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Institución</label>
-                    {{ paciente_form.institucion }}
-                    {% for e in paciente_form.institucion.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Peso (kg)</label>
-                    {{ paciente_form.peso_kg }}
-                    {% for e in paciente_form.peso_kg.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Talla (cm)</label>
-                    {{ paciente_form.talla_cm }}
-                    {% for e in paciente_form.talla_cm.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Nivel socioeconómico</label>
-                    {{ paciente_form.nivel_socioeconomico }}
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Actividad física</label>
-                    {{ paciente_form.nivel_actividad }}
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Alergias conocidas</label>
-                    {{ paciente_form.alergias }}
-                    {% for e in paciente_form.alergias.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
-                </div>
-            </div>
-
-            <h6 class="text-success mb-3"><i class="bi bi-person-lines-fill"></i> Representante legal</h6>
-            <div class="row g-3 mb-4">
-                <div class="col-md-5">
-                    <label class="form-label">Nombre completo</label>
-                    {{ representante_form.nombre_completo }}
-                    {% for e in representante_form.nombre_completo.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Teléfono</label>
-                    {{ representante_form.telefono }}
-                    {% for e in representante_form.telefono.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">Parentesco</label>
-                    {{ representante_form.parentesco }}
-                    {% for e in representante_form.parentesco.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
-                </div>
-            </div>
-
+            {% include 'pacientes/_form_paciente.html' %}
             <div class="d-flex justify-content-end">
                 <button type="submit" class="btn btn-success px-4">
                     <i class="bi bi-check-circle"></i> Guardar paciente

@@ -12,6 +12,12 @@
         <a href="/seguimiento/{{ paciente.id }}/" class="btn btn-outline-success ms-2">
             <i class="bi bi-graph-up"></i> Ver seguimiento
         </a>
+        <a href="{% url 'editar_paciente' paciente.id %}" class="btn btn-outline-primary ms-2">
+            <i class="bi bi-pencil"></i> Editar
+        </a>
+        <a href="{% url 'eliminar_paciente' paciente.id %}" class="btn btn-outline-danger ms-2">
+            <i class="bi bi-trash"></i> Eliminar
+        </a>
         <a href="/pacientes/" class="btn btn-outline-secondary ms-2">
             <i class="bi bi-arrow-left"></i> Volver
         </a>

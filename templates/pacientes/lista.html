@@ -10,6 +10,18 @@
     </a>
 </div>
 
+<form method="GET" class="mb-3">
+    <div class="input-group">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" value="{{ query }}" class="form-control"
+               placeholder="Buscar por nombre o institución…">
+        <button type="submit" class="btn btn-outline-success">Buscar</button>
+        {% if query %}
+        <a href="/pacientes/" class="btn btn-outline-secondary">Limpiar</a>
+        {% endif %}
+    </div>
+</form>
+
 <div class="card">
     <div class="card-body p-0">
         <table class="table table-hover mb-0">
@@ -24,7 +36,7 @@
                 </tr>
             </thead>
             <tbody>
-                {% for paciente in pacientes %}
+                {% for paciente in page_obj %}
                 <tr>
                     <td>{{ paciente.nombre_completo }}</td>
                     <td>{{ paciente.edad }} años</td>
@@ -54,8 +66,12 @@
                 {% empty %}
                 <tr>
                     <td colspan="6" class="text-center text-muted py-4">
-                        No hay pacientes registrados aún.
-                        <a href="/pacientes/registrar/">Registrar el primero</a>
+                        {% if query %}
+                            No se encontraron pacientes para «{{ query }}».
+                        {% else %}
+                            No hay pacientes registrados aún.
+                            <a href="/pacientes/registrar/">Registrar el primero</a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -63,4 +79,24 @@
         </table>
     </div>
 </div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="mt-3">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?q={{ query }}&page={{ page_obj.previous_page_number }}">Anterior</a>
+        </li>
+        {% endif %}
+        <li class="page-item disabled">
+            <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?q={{ query }}&page={{ page_obj.next_page_number }}">Siguiente</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
 {% endblock %}
