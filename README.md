@@ -139,6 +139,19 @@ La app quedará disponible en **http://127.0.0.1:8000/** y el panel de administr
 
 ---
 
+## ☁️ Despliegue (demo en vivo)
+
+El proyecto está listo para desplegarse en **Render** (plan gratuito) con Gunicorn,
+WhiteNoise (estáticos) y PostgreSQL. Incluye un blueprint [`render.yaml`](render.yaml).
+
+1. Sube el repo a GitHub.
+2. En Render: **New + → Blueprint** y selecciona el repositorio.
+3. Render crea la web y la base de datos automáticamente; añade tu `GROQ_API_KEY` en el panel.
+4. Al terminar tendrás una URL pública `https://<tu-app>.onrender.com`.
+
+Variables de entorno relevantes en producción: `DEBUG=False`, `ALLOWED_HOSTS`,
+`CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`, `SECURE_SSL_REDIRECT=True` (ver [`.env.example`](.env.example)).
+
 ## 🤖 Uso de IA en el desarrollo
 
 - **Claude (Anthropic):** apoyo en el diseño de modelos relacionales, la estructura del proyecto Django, el motor de inferencia y las vistas/plantillas.
