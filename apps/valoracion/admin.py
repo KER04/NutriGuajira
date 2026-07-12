@@ -11,6 +11,6 @@ class ReglaExpertoAdmin(admin.ModelAdmin):
 
 @admin.register(Consulta)
 class ConsultaAdmin(admin.ModelAdmin):
-    list_display = ['paciente', 'fecha', 'imc_calculado', 'clasificacion', 'validado_por_nutricionista']
-    list_filter = ['validado_por_nutricionista', 'clasificacion']
+    list_display = ['paciente', 'fecha', 'imc_calculado', 'zscore_imc', 'clasificacion_oms', 'clasificacion', 'validado_por_nutricionista']
+    list_filter = ['validado_por_nutricionista', 'clasificacion_oms', 'clasificacion']
     search_fields = ['paciente__nombre_completo']

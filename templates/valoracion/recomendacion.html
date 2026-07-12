@@ -51,8 +51,17 @@
                             {% endwith %}
                         </td>
                     </tr>
+                    {% if recomendacion.consulta.clasificacion_oms %}
                     <tr>
-                        <td class="text-muted">Clasificación</td>
+                        <td class="text-muted">Clasificación OMS</td>
+                        <td>
+                            <strong>{{ recomendacion.consulta.clasificacion_oms }}</strong>
+                            <span class="badge bg-info text-dark ms-1">z = {{ recomendacion.consulta.zscore_imc }}</span>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td class="text-muted">Clasificación (regla)</td>
                         <td><strong>{{ recomendacion.consulta.clasificacion }}</strong></td>
                     </tr>
                     <tr>

@@ -34,6 +34,12 @@ class Consulta(models.Model):
     talla_cm = models.DecimalField(max_digits=5, decimal_places=2)
     imc_calculado = models.DecimalField(max_digits=5, decimal_places=2)
     clasificacion = models.CharField(max_length=100)
+    zscore_imc = models.DecimalField(
+        max_digits=5, decimal_places=2, null=True, blank=True,
+        help_text="z-score IMC-para-edad (OMS 2007, 5-19 años)")
+    clasificacion_oms = models.CharField(
+        max_length=100, blank=True,
+        help_text="Clasificación según estándar OMS por z-score")
     regla_activada = models.ForeignKey(ReglaExperto, on_delete=models.SET_NULL, null=True, blank=True)
     observaciones = models.TextField(blank=True)
     validado_por_nutricionista = models.BooleanField(default=False)
