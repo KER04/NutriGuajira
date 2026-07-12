@@ -6,6 +6,8 @@
 
 *Combinando un motor de reglas expertas con inteligencia artificial para combatir la desnutrición infantil en La Guajira, Colombia.*
 
+[![CI](https://github.com/KER04/NutriGuajira/actions/workflows/ci.yml/badge.svg)](https://github.com/KER04/NutriGuajira/actions/workflows/ci.yml)
+
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-6.0-092E20?style=for-the-badge&logo=django&logoColor=white)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
@@ -48,6 +50,7 @@
 Este proyecto va más allá de un CRUD. Algunos puntos que demuestran las decisiones de ingeniería:
 
 - **Motor de inferencia propio** ([`apps/valoracion/inferencia.py`](apps/valoracion/inferencia.py)): evalúa reglas ordenadas por prioridad contra IMC, edad, nivel socioeconómico y actividad física. Las reglas viven en la base de datos y son **editables desde el admin** — el conocimiento experto está desacoplado del código.
+- **Clasificación con estándar médico OMS** ([`apps/valoracion/oms.py`](apps/valoracion/oms.py)): calcula el **z-score IMC-para-edad-y-sexo** por el método LMS con los parámetros oficiales de la *WHO Growth Reference 2007 (5-19 años)*, no umbrales de adulto. Es la forma correcta de valorar el estado nutricional infantil, y está validada con tests contra los valores ancla de las tablas oficiales.
 - **Sistema híbrido (reglas + LLM):** la clasificación determinista y trazable la hacen las reglas; la IA solo redacta el plan práctico. Así se obtiene lo explicable *y* lo personalizado.
 - **Integración con LLM productiva** ([`apps/valoracion/groq_ia.py`](apps/valoracion/groq_ia.py)): prompt estructurado con manejo de errores para no romper el flujo si la API falla.
 - **Arquitectura modular** en apps Django con responsabilidades claras y modelos relacionales normalizados.
