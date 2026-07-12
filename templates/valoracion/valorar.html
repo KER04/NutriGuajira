@@ -67,8 +67,12 @@
                         </div>
 
                         <div class="col-12 d-flex justify-content-end mt-2">
-                            <button type="submit" class="btn btn-success btn-lg px-5">
-                                <i class="bi bi-cpu"></i> Generar recomendación
+                            <button type="submit" class="btn btn-success btn-lg px-5" id="btnGenerar">
+                                <span id="btnGenerarLabel"><i class="bi bi-cpu"></i> Generar recomendación</span>
+                                <span id="btnGenerarLoading" class="d-none">
+                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                    Generando plan con IA…
+                                </span>
                             </button>
                         </div>
                     </div>
@@ -113,5 +117,13 @@
     pesoInput.addEventListener('input', calcularIMC);
     tallaInput.addEventListener('input', calcularIMC);
     calcularIMC();
+
+    // Estado de carga al enviar (la generación con IA puede tardar unos segundos)
+    document.getElementById('formValoracion').addEventListener('submit', function () {
+        const btn = document.getElementById('btnGenerar');
+        btn.disabled = true;
+        document.getElementById('btnGenerarLabel').classList.add('d-none');
+        document.getElementById('btnGenerarLoading').classList.remove('d-none');
+    });
 </script>
 {% endblock %}
