@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        @page {
+            size: a4;
+            margin: 1.8cm 2cm;
+            @frame footer {
+                -pdf-frame-content: footerContent;
+                bottom: 1cm;
+                margin-left: 2cm;
+                margin-right: 2cm;
+                height: 1cm;
+            }
+        }
+        body { font-family: Helvetica, Arial, sans-serif; color: #212529; font-size: 11px; }
+        .brand { color: #198754; font-size: 20px; font-weight: bold; }
+        .subtitle { color: #6c757d; font-size: 10px; margin-bottom: 12px; }
+        hr { border: none; border-top: 1px solid #198754; margin: 8px 0 14px 0; }
+        h2 { color: #198754; font-size: 13px; margin: 16px 0 6px 0; }
+        table { width: 100%; border-collapse: collapse; }
+        .datos td { padding: 3px 6px; border-bottom: 1px solid #e9ecef; }
+        .datos td.label { color: #6c757d; width: 35%; }
+        .badge { background-color: #198754; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 10px; }
+        .foods span { display: inline-block; border: 1px solid #ced4da; border-radius: 4px; padding: 2px 6px; margin: 2px; font-size: 10px; }
+        .plan { line-height: 1.5; text-align: justify; }
+        .footer { color: #adb5bd; font-size: 8px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="brand">NutriGuajira</div>
+    <div class="subtitle">Plan alimentario personalizado &middot; Sistema experto de valoración nutricional</div>
+    <hr>
+
+    <h2>Datos del paciente</h2>
+    <table class="datos">
+        <tr><td class="label">Paciente</td><td>{{ recomendacion.consulta.paciente.nombre_completo }}</td></tr>
+        <tr><td class="label">Fecha de valoración</td><td>{{ recomendacion.consulta.fecha|date:"d/m/Y H:i" }}</td></tr>
+        <tr><td class="label">Peso / Talla</td><td>{{ recomendacion.consulta.peso_kg }} kg &middot; {{ recomendacion.consulta.talla_cm }} cm</td></tr>
+        <tr><td class="label">IMC</td><td>{{ recomendacion.consulta.imc_calculado }}</td></tr>
+        {% if recomendacion.consulta.clasificacion_oms %}
+        <tr><td class="label">Clasificación OMS</td><td><span class="badge">{{ recomendacion.consulta.clasificacion_oms }}</span> (z = {{ recomendacion.consulta.zscore_imc }})</td></tr>
+        {% endif %}
+        <tr><td class="label">Clasificación (regla)</td><td>{{ recomendacion.consulta.clasificacion }}</td></tr>
+    </table>
+
+    <h2>Alimentos PAE asignados</h2>
+    <div class="foods">
+        {% for alimento in recomendacion.alimentos.all %}<span>{{ alimento.nombre }}</span>{% empty %}<span>Sin alimentos asignados</span>{% endfor %}
+    </div>
+
+    <h2>Plan alimentario</h2>
+    <div class="plan">
+        {% if recomendacion.detalle_ia %}{{ recomendacion.detalle_ia|linebreaksbr }}{% else %}{{ recomendacion.detalle|linebreaksbr }}{% endif %}
+    </div>
+
+    <div id="footerContent" class="footer">
+        Este plan es una sugerencia generada por NutriGuajira. La decisión final corresponde a la nutricionista tratante.
+    </div>
+</body>
+</html>

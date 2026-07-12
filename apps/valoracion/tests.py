@@ -1,6 +1,12 @@
-from django.test import TestCase
+from datetime import date
 
-from .models import ReglaExperto
+from django.test import TestCase
+from django.contrib.auth.models import User
+from django.urls import reverse
+
+from apps.pacientes.models import Paciente
+from apps.recomendaciones.models import Recomendacion
+from .models import ReglaExperto, Consulta
 from .inferencia import evaluar_reglas, calcular_imc
 from .oms import zscore_imc, clasificar_por_zscore, valorar_oms
 
@@ -115,3 +121,31 @@ class ClasificacionOMSTests(TestCase):
         z, clasificacion = valorar_oms(12.5, 61, 'M')
         self.assertTrue(-3 < z < -2, f'z={z} fuera del rango esperado')
         self.assertEqual(clasificacion, 'Delgadez')
+
+
+class RecomendacionPDFTests(TestCase):
+    def setUp(self):
+        User.objects.create_user('nutri', password='clave-segura-123')
+        self.client.login(username='nutri', password='clave-segura-123')
+        paciente = Paciente.objects.create(
+            nombre_completo='María Niña', sexo='F',
+            fecha_nacimiento=date(2016, 1, 1), peso_kg=18, talla_cm=105)
+        consulta = Consulta.objects.create(
+            paciente=paciente, peso_kg=18, talla_cm=105,
+            imc_calculado=16.33, clasificacion='Normal',
+            clasificacion_oms='Normal', zscore_imc=0.1)
+        self.reco = Recomendacion.objects.create(
+            consulta=consulta, grupos_alimentarios='Cereales',
+            detalle='Dieta equilibrada', detalle_ia='Desayuno: avena.\nAlmuerzo: arroz.')
+
+    def test_pdf_requiere_login(self):
+        self.client.logout()
+        resp = self.client.get(reverse('recomendacion_pdf', args=[self.reco.id]))
+        self.assertEqual(resp.status_code, 302)
+
+    def test_pdf_se_genera(self):
+        resp = self.client.get(reverse('recomendacion_pdf', args=[self.reco.id]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp['Content-Type'], 'application/pdf')
+        # Un PDF válido empieza con la firma %PDF
+        self.assertTrue(resp.content.startswith(b'%PDF'))

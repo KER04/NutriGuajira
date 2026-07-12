@@ -1,5 +1,9 @@
+import io
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.http import HttpResponse
+from django.template.loader import get_template
 from apps.pacientes.models import Paciente
 from apps.recomendaciones.models import Alimento, Recomendacion
 from .models import Consulta
@@ -77,3 +81,20 @@ def valorar_paciente(request, paciente_id):
 def ver_recomendacion(request, recomendacion_id):
     recomendacion = get_object_or_404(Recomendacion, id=recomendacion_id)
     return render(request, 'valoracion/recomendacion.html', {'recomendacion': recomendacion})
+
+
+@login_required
+def recomendacion_pdf(request, recomendacion_id):
+    recomendacion = get_object_or_404(Recomendacion, id=recomendacion_id)
+    from xhtml2pdf import pisa
+
+    html = get_template('valoracion/recomendacion_pdf.html').render({'recomendacion': recomendacion})
+    buffer = io.BytesIO()
+    resultado = pisa.CreatePDF(html, dest=buffer, encoding='utf-8')
+    if resultado.err:
+        return HttpResponse('No se pudo generar el PDF.', status=500)
+
+    buffer.seek(0)
+    response = HttpResponse(buffer, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="plan_alimentario_{recomendacion.id}.pdf"'
+    return response

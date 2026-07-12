@@ -5,9 +5,14 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="mb-0"><i class="bi bi-heart-pulse text-success"></i> Plan alimentario generado</h4>
-    <a href="/pacientes/{{ recomendacion.consulta.paciente.id }}/" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left"></i> Volver al paciente
-    </a>
+    <div>
+        <a href="{% url 'recomendacion_pdf' recomendacion.id %}" class="btn btn-outline-success">
+            <i class="bi bi-file-earmark-pdf"></i> Descargar PDF
+        </a>
+        <a href="/pacientes/{{ recomendacion.consulta.paciente.id }}/" class="btn btn-outline-secondary ms-2">
+            <i class="bi bi-arrow-left"></i> Volver al paciente
+        </a>
+    </div>
 </div>
 
 <div class="row g-4">
