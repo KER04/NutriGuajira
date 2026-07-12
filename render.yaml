@@ -6,7 +6,7 @@ services:
     runtime: python
     plan: free
     buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput"
-    startCommand: "python manage.py migrate --noinput && gunicorn core.wsgi --bind 0.0.0.0:$PORT"
+    startCommand: "python manage.py migrate --noinput && python manage.py inicializar_demo && gunicorn core.wsgi --bind 0.0.0.0:$PORT"
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.7"
@@ -22,6 +22,13 @@ services:
         value: "https://*.onrender.com"
       - key: GROQ_API_KEY
         sync: false   # se ingresa manualmente en el panel de Render
+      # Credenciales del superusuario inicial (crea el admin en el primer arranque).
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: "admin"
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: "admin@nutriguajira.local"
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false   # ingresa una contraseña segura en el panel de Render
       - key: DATABASE_URL
         fromDatabase:
           name: nutriguajira-db

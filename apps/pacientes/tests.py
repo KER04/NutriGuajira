@@ -1,9 +1,13 @@
 from datetime import date
+from io import StringIO
+from unittest import mock
 
 from django.test import TestCase
 from django.contrib.auth.models import User
+from django.core.management import call_command
 from django.urls import reverse
 
+from apps.valoracion.models import ReglaExperto
 from .models import Paciente, RepresentanteLegal, Alergia
 from .utils import calcular_imc
 from .forms import PacienteForm, RepresentanteForm
@@ -225,3 +229,24 @@ class ListaPacientesTests(TestCase):
     def test_busqueda_por_nombre(self):
         resp = self.client.get(reverse('lista_pacientes'), {'q': 'Paciente 03'})
         self.assertEqual(resp.context['page_obj'].paginator.count, 1)
+
+
+class InicializarDemoCommandTests(TestCase):
+    def _run(self):
+        call_command('inicializar_demo', stdout=StringIO())
+
+    def test_carga_fixtures_cuando_esta_vacio(self):
+        self.assertFalse(ReglaExperto.objects.exists())
+        self._run()
+        self.assertTrue(ReglaExperto.objects.exists())
+
+    @mock.patch.dict('os.environ', {
+        'DJANGO_SUPERUSER_USERNAME': 'admin',
+        'DJANGO_SUPERUSER_PASSWORD': 'clave-super-segura-123',
+        'DJANGO_SUPERUSER_EMAIL': 'admin@ejemplo.com',
+    })
+    def test_crea_superusuario_una_sola_vez(self):
+        self._run()
+        self._run()  # segunda vez: no debe duplicar ni fallar
+        admins = User.objects.filter(username='admin', is_superuser=True)
+        self.assertEqual(admins.count(), 1)
